@@ -2,8 +2,7 @@ cask "muse-sessions" do
   version "3.1.9"
   sha256 "d693fa4c3951f3068b7ea443100083a39f3c74f74d22630105f9e2c8f5ba5b6e"
 
-  url "https://museapp.sfo3.cdn.digitaloceanspaces.com/app/prod/Muse-#{version}.dmg",
-      verified: "museapp.sfo3.cdn.digitaloceanspaces.com/app/prod/"
+  url "https://museapp.sfo3.cdn.digitaloceanspaces.com/app/prod/Muse-#{version}.dmg"
   name "Muse"
   desc "Real-time remote music collaboration"
   homepage "https://musesessions.co/"
