@@ -1,0 +1,85 @@
+name: Bump casks
+
+# Weekly, check every cask in this tap for a newer upstream version and open a
+# pull request that updates its version and sha256.
+
+on:
+  schedule:
+    - cron: "23 15 * * 1" # Mondays, 15:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bump-casks
+
+jobs:
+  bump:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      TAP: jgornick/tap
+      BASE_BRANCH: main
+      GH_TOKEN: ${{ github.token }}
+      HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+      HOMEBREW_NO_ENV_HINTS: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Use this checkout as the tap
+        run: |
+          brew update --quiet
+          tap_dir="$(brew --repository)/Library/Taps/${TAP%/*}/homebrew-${TAP#*/}"
+          mkdir -p "$(dirname "$tap_dir")"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          brew trust --tap "$TAP"
+
+      - name: Check for new versions
+        run: brew livecheck --tap "$TAP" --casks --full-name --json --quiet | tee "$RUNNER_TEMP/livecheck.json"
+
+      - name: Open a pull request for each new version
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base="$(git rev-parse HEAD)"
+          failed=0
+
+          # A livecheck error usually means the download page changed.
+          while read -r name message; do
+            echo "::error title=livecheck failed for ${name}::${message}"
+            failed=1
+          done < <(jq -r '.[] | select(.status == "error") | "\(.cask) \(.messages | join(" "))"' "$RUNNER_TEMP/livecheck.json")
+
+          # The list comes in on fd 3 so commands in the loop can't read it from stdin.
+          while read -r -u 3 name version; do
+            cask="${name##*/}"
+            branch="bump/${cask}-${version}"
+            if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+              echo "${branch} already exists; skipping."
+              continue
+            fi
+
+            git switch --quiet -c "$branch" "$base"
+            # bump-cask-pr downloads the new file for its sha256 and runs brew audit.
+            # Installing then proves the pkg and paths inside the download still match.
+            if brew bump-cask-pr --write-only --version "$version" "$name" &&
+               brew install --cask "$name" &&
+               brew uninstall --cask "$name"; then
+              git commit --quiet --all --message "chore: ${cask} ${version}"
+              git push --quiet origin "$branch"
+              gh pr create --base "$BASE_BRANCH" --head "$branch" \
+                --title "chore: ${cask} ${version}" \
+                --body "\`brew livecheck\` found ${cask} ${version}. \`brew bump-cask-pr\` updated the version and sha256 and passed \`brew audit\`, and the cask installed and uninstalled cleanly on \`macos-latest\`."
+            else
+              echo "::error title=Could not bump ${cask}::${cask} ${version} needs a manual update; see the log above."
+              failed=1
+              git reset --quiet --hard
+            fi
+            git switch --quiet --detach "$base"
+          done 3< <(jq -r '.[] | select(.version.outdated == true) | "\(.cask) \(.version.latest)"' "$RUNNER_TEMP/livecheck.json")
+
+          exit "$failed"
