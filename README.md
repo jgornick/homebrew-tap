@@ -7,6 +7,7 @@ brew tap jgornick/tap
 brew install wtint
 brew install --cask muse-sessions
 brew install --cask owlplug
+brew install --cask ujam-app
 ```
 
 | Formula | What it is |
@@ -17,6 +18,7 @@ brew install --cask owlplug
 | --- | --- |
 | [`muse-sessions`](https://musesessions.co/) | Muse, for real-time remote music collaboration (macOS 12+) |
 | [`owlplug`](https://owlplug.com/) | OwlPlug, a manager for VST, AU and LV2 audio plugins (not notarized; see its caveats) |
+| [`ujam-app`](https://www.ujam.com/ujam-app/) | UJAM App, which installs, updates and activates UJAM virtual instruments (macOS 12+) |
 
 Casks for third-party apps are unofficial: they are not made, reviewed or
 endorsed by the apps' developers. They download each app from where its
