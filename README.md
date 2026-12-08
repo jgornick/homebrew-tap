@@ -7,6 +7,7 @@ brew tap jgornick/tap
 brew install wtint
 brew install --cask muse-sessions
 brew install --cask owlplug
+brew install --cask sonikcentral
 brew install --cask ujam-app
 brew install --cask unitedpluginsmanager
 ```
@@ -19,6 +20,7 @@ brew install --cask unitedpluginsmanager
 | --- | --- |
 | [`muse-sessions`](https://musesessions.co/) | Muse, for real-time remote music collaboration (macOS 12+) |
 | [`owlplug`](https://owlplug.com/) | OwlPlug, a manager for VST, AU and LV2 audio plugins (not notarized; see its caveats) |
+| [`sonikcentral`](https://sonikstation.com/get-started) | SonikCentral, which installs, updates and activates SonikStation apps and plugins (macOS 14.4+) |
 | [`ujam-app`](https://www.ujam.com/ujam-app/) | UJAM App, which installs, updates and activates UJAM virtual instruments (macOS 12+) |
 | [`unitedpluginsmanager`](https://unitedplugins.com/download/) | UnitedPluginsManager, which installs, updates and activates United Plugins effects |
 
