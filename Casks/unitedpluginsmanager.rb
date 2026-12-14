@@ -1,6 +1,6 @@
 cask "unitedpluginsmanager" do
-  version "03.03"
-  sha256 "8284b71b222f23b347e3ea95e66c7e9b69020cc69997ea7066386b4915363bfd"
+  version "03.04"
+  sha256 "0f46d89f855384f9240f7b585666bb7ab9e317d43715660c38301dc10c7fb980"
 
   url "https://unitedplugins.b-cdn.net/unitedpluginsmanager/UnitedPluginsManager_#{version.dots_to_underscores}_setupmac.zip"
   name "UnitedPluginsManager"
