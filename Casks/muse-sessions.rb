@@ -1,6 +1,6 @@
 cask "muse-sessions" do
-  version "3.1.9"
-  sha256 "d693fa4c3951f3068b7ea443100083a39f3c74f74d22630105f9e2c8f5ba5b6e"
+  version "3.1.10"
+  sha256 "a040de53645d911b6f913c8b8d88ea5b2c0388e01515ff075b0c1309c6438031"
 
   url "https://museapp.sfo3.cdn.digitaloceanspaces.com/app/prod/Muse-#{version}.dmg"
   name "Muse"
