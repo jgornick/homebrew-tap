@@ -1,9 +1,9 @@
 cask "owlplug" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.1.1"
-  sha256 arm:   "1811b32438d907b122a216aaec97afd675e3af2cdb0ca4f9b91c5882c7b2b721",
-         intel: "0146729ab3db849e1bb931e95e6a9754d9a1ccf0566d45fcfc3db14661e45efa"
+  version "2.2.0"
+  sha256 arm:   "c74893b1485fbf534861a6135c7a99b69deb40eac3098d2d4349118b6dd749d0",
+         intel: "284766c006bbcd708367be2fba5f0563f330096fc5150230ef31dad082fd4b82"
 
   url "https://github.com/DropSnorz/OwlPlug/releases/download/#{version}/OwlPlug-#{version}-osx-#{arch}.dmg"
   name "OwlPlug"
