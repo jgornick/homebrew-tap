@@ -1,7 +1,8 @@
 name: Bump casks
 
-# Weekly, check every cask in this tap for a newer upstream version and open a
-# pull request that updates its version and sha256.
+# Weekly, check every cask in this tap for a newer upstream version, open a pull
+# request that updates its version and sha256, and merge it once the cask has
+# passed audit and a test install.
 
 on:
   schedule:
@@ -40,7 +41,7 @@ jobs:
       - name: Check for new versions
         run: brew livecheck --tap "$TAP" --casks --full-name --json --quiet | tee "$RUNNER_TEMP/livecheck.json"
 
-      - name: Open a pull request for each new version
+      - name: Open and merge a pull request for each new version
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -54,12 +55,30 @@ jobs:
             failed=1
           done < <(jq -r '.[] | select(.status == "error") | "\(.cask) \(.messages | join(" "))"' "$RUNNER_TEMP/livecheck.json")
 
+          # GitHub can briefly refuse a merge while it works out mergeability.
+          # --repo keeps gh from switching branches in this checkout.
+          merge_pr() {
+            for attempt in 1 2 3; do
+              if gh pr merge "$1" --squash --delete-branch --repo "$GITHUB_REPOSITORY"; then
+                return 0
+              fi
+              sleep $((attempt * 5))
+            done
+            echo "::error title=Could not merge ${1}::Merge its pull request by hand."
+            return 1
+          }
+
           # The list comes in on fd 3 so commands in the loop can't read it from stdin.
           while read -r -u 3 name version; do
             cask="${name##*/}"
             branch="bump/${cask}-${version}"
             if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-              echo "${branch} already exists; skipping."
+              # Retry a pull request an earlier run left open; leave closed ones alone.
+              if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+                merge_pr "$branch" || failed=1
+              else
+                echo "${branch} already exists without an open pull request; skipping."
+              fi
               continue
             fi
 
@@ -74,6 +93,7 @@ jobs:
               gh pr create --base "$BASE_BRANCH" --head "$branch" \
                 --title "chore: ${cask} ${version}" \
                 --body "\`brew livecheck\` found ${cask} ${version}. \`brew bump-cask-pr\` updated the version and sha256 and passed \`brew audit\`, and the cask installed and uninstalled cleanly on \`macos-latest\`."
+              merge_pr "$branch" || failed=1
             else
               echo "::error title=Could not bump ${cask}::${cask} ${version} needs a manual update; see the log above."
               failed=1
